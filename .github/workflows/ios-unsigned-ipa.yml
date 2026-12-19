@@ -31,7 +31,8 @@ jobs:
           if [ -n "$xcode_app" ]; then
             sudo xcode-select -s "$xcode_app/Contents/Developer"
           fi
-          xcodebuild -version
+                    xcodebuild -downloadPlatform iOS
+          xcodebuild -showsdks
 
       - name: Install the .NET iOS workload
         run: dotnet workload install ios
