@@ -412,6 +412,13 @@ public partial class Main : Node2D
         {
             QuitApplication();
         }
+        else if (what == NotificationWMGoBackRequest)
+        {
+            // Android sends this instead of a window close request. Reuse the
+            // existing Escape navigation so Back pauses, closes a submenu, or
+            // leaves the app only from the root menu (see item in project.godot).
+            DispatchGoBackRequest();
+        }
         else if (what == NotificationExitTree && !_isExiting)
         {
             _isExiting = true;
@@ -436,13 +443,36 @@ public partial class Main : Node2D
                 PauseSessionAudio();
             }
 
-            // iOS can suspend or terminate an app without delivering a close or exit
-            // notification, so persist progress as soon as the app leaves the foreground.
+            // Mobile can suspend or terminate an app without delivering a close or
+            // exit notification, so persist progress as soon as it leaves the foreground.
             if (_saveLoaded)
             {
                 SaveGameData();
             }
             _inputConfig.Save();
+        }
+    }
+
+    private void DispatchGoBackRequest()
+    {
+        if (_dispatchingSyntheticInput)
+        {
+            return;
+        }
+
+        _dispatchingSyntheticInput = true;
+        try
+        {
+            _Input(new InputEventKey
+            {
+                Keycode = Key.Escape,
+                PhysicalKeycode = Key.Escape,
+                Pressed = true
+            });
+        }
+        finally
+        {
+            _dispatchingSyntheticInput = false;
         }
     }
 

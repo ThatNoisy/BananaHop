@@ -9,3 +9,11 @@
 
 # Unsigned IPA build artifacts (see docs/IOS_SIDELOAD.md)
 *.ipa
+
+# Generated Android Gradle project (see docs/ANDROID_BUILD.md)
+/android/
+*.keystore
+*.jks
+
+# Godot import sidecars generated for browser-only files
+/web/*.import

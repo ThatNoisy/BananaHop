@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Baby Monkey (Going Backwards on a Pig)"
-config/description="Native PC and iOS restoration of Baby Monkey (Going Backwards on a Pig)."
+config/description="Native PC, iOS and Android restoration of Baby Monkey (Going Backwards on a Pig)."
 config/version="1.0.0"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="BabyMonkey"
@@ -21,6 +21,7 @@ boot_splash/bg_color=Color(0.12, 0.08, 0.05, 1)
 boot_splash/show_image=false
 boot_splash/stretch_mode=0
 config/icon="res://app_icon.png"
+config/quit_on_go_back=false
 
 [audio]
 

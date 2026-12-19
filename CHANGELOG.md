@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Android 64-bit ARM64 target** with `Android APK` and `Android AAB` presets (`arm64-v8a` only, min SDK 24, target SDK 36), adaptive launcher icons, immersive/safe-area layout, Android Back navigation, offline local saves and a GitHub Actions build/signing workflow
 - **Standalone browser edition** in `web/`: Canvas 2D rendering, Web Audio, keyboard/gamepad/touch input, responsive safe-area layout, localStorage high score and a static GitHub Pages build
 - Both original music tracks in the browser and iOS builds: cached/preloaded menu and in-run loops, music volume/mute on the web, and the iOS Playback audio session so music is audible with the silent switch on
 - Every original WAV effect under `assets/audio` is wired in the native build and available to the browser; the previously unused intro jingle, menu vocal, pepper bloop and witch explosion now play at their source events
@@ -27,8 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MemoryAuditor` uses `OS.GetStaticMemoryUsage()` on mobile while keeping the desktop process working-set path
 - Desktop window, vsync, resolution and mouse-cursor calls are skipped on mobile
 - Parser audit is skipped on mobile debug builds because packed assets are not a filesystem directory
-- iOS uses the Godot Mobile renderer (Metal target) while Windows keeps GL Compatibility; ETC2/ASTC and ARM64 settings are configured
-- Notices and README now describe the Windows, iOS and browser targets; original asset licensing is unchanged
+- iOS uses the Godot Mobile/Metal renderer, Android uses Mobile/Vulkan, and Windows keeps GL Compatibility; ETC2/ASTC and ARM64 settings are configured
+- Notices and README now describe the Windows, iOS, Android and browser targets; original asset licensing is unchanged
 - Browser build keeps the Godot project untouched and is served as a separate static site
 
 ### Preserved
