@@ -1,0 +1,14 @@
+# Netlify build settings for the browser edition.
+# The "Deploy to Netlify" button in the root README sets the base directory to
+# `web`, which makes Netlify read this file. When importing the repository by
+# hand, set Base directory to `web` in the site configuration first.
+#
+# The build copies the game art/audio from ../assets, so the whole repository
+# has to be cloned (do not use a "clone only a subdirectory" flow).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"

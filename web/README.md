@@ -10,6 +10,10 @@ run. The gameplay, scoring, combo, areas, character animation, collision boxes a
 speed curve are ported from the C# implementation; the incompatible Godot drawing
 and input layers are replaced with Canvas 2D, the Web Audio API and DOM input.
 
+The port audit — what is reused from `assets/`, the architecture, the feature
+parity table and the verification limits — is in
+[`../docs/WEB_PORT.md`](../docs/WEB_PORT.md).
+
 The browser build is not a generic monkey platformer and is not a mock-up. The
 area files, obstacle bounds, banana/pepper/coin placement and seasonal costumes
 come from the source assets.
@@ -126,12 +130,32 @@ buttons → banana collection → pause/resume → tab hide → game over → re
 
 ## Deployment
 
-The checked-in workflow `.github/workflows/pages.yml` builds the app and deploys
-it to GitHub Pages when `main` is updated (or manually via **Actions → Deploy
-browser edition → Run workflow**). In the repository's **Settings → Pages**, set
-the source to **GitHub Actions** once.
+`dist/` is a static site with no server code, account or network API, so any host
+works. The root README has the full [deployment section](../README.md#deploy-the-browser-build);
+the short version:
 
-The project is a GitHub Pages *project site*, so the workflow builds with:
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FThatNoisy%2FBananaHop&project-name=bananahop&repository-name=bananahop&root-directory=web)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ThatNoisy/BananaHop)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/ThatNoisy/BananaHop&base=web)
+[![Run the Pages workflow](https://img.shields.io/badge/GitHub%20Pages-run%20workflow-181717?logo=github&logoColor=white)](https://github.com/ThatNoisy/BananaHop/actions/workflows/pages.yml)
+[![Create a Cloudflare Pages project](https://img.shields.io/badge/Cloudflare%20Pages-create%20project-F38020?logo=cloudflare&logoColor=white)](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create/pages)
+
+| Host | Base / root dir | Build | Output | Base path |
+|---|---|---|---|---|
+| Vercel (button) | `web` | `npm run build` | `dist` | `/` |
+| Render (button, [`../render.yaml`](../render.yaml)) | `web` | `npm ci && npm run build` | `dist` | `/` |
+| Netlify (button, [`netlify.toml`](netlify.toml)) | `web` | `npm run build` | `dist` | `/` |
+| GitHub Pages (workflow) | repo root | workflow | `web/dist` | `/BananaHop/` |
+| Cloudflare Pages (dashboard) | `web` | `npm run build` | `dist` | `/` |
+
+Netlify, Render and Cloudflare Pages must build from `web/`, because the asset step
+copies the art and audio from `../assets`; cloning only this folder breaks the build.
+
+GitHub Pages is the only host that needs a subpath base path. The checked-in
+workflow `.github/workflows/pages.yml` builds the app and deploys it when `main`
+is updated (or manually via **Actions → Deploy browser edition → Run workflow**).
+In the repository's **Settings → Pages**, set the source to **GitHub Actions**
+once. It builds with:
 
 ```bash
 VITE_BASE=/BananaHop/ npm run build
@@ -140,9 +164,8 @@ VITE_BASE=/BananaHop/ npm run build
 If you fork under another repository name, change `VITE_BASE` to `/<repo-name>/`.
 For a custom domain or a root site, use `VITE_BASE=/`.
 
-Any static host works: run `npm run build` and upload `web/dist/` (for example
-Netlify, Cloudflare Pages or an S3 bucket). There is no server-side code, no
-account and no network API.
+For anything else, run `npm run build` and upload `dist/` (an S3 bucket behind
+CloudFront, nginx, Replit, and so on).
 
 ## Browser support
 

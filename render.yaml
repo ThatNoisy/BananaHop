@@ -1,0 +1,22 @@
+# Render Blueprint for the browser edition.
+# The "Deploy to Render" button in README.md reads this file, so the wizard
+# only needs a service name. The site is built from web/ and served as static
+# files; it has no server, database or API.
+
+services:
+  - type: web
+    name: bananahop-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_BASE
+        value: /
+    buildFilter:
+      paths:
+        - web/**
+        - assets/**
+        - render.yaml

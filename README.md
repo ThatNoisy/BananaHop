@@ -11,6 +11,12 @@ All four targets share the same reconstructed rules, the same original Kihon art
 the same `Areas.kfab` level layouts. They are separate build targets: changing one does
 not replace another.
 
+**Guides:** [Windows](#windows-desktop) · [iPhone / iPad](#iphone--ipad)
+([Xcode build](docs/IOS_BUILD.md) · [unsigned IPA](docs/IOS_SIDELOAD.md)) ·
+[Android](#android) ([build & install](docs/ANDROID_BUILD.md)) ·
+[Browser](#browser-edition) ([run locally](web/README.md) ·
+[deploy to Vercel, Render, Netlify, GitHub Pages or Cloudflare Pages](#deploy-the-browser-build))
+
 ---
 
 ## Contents
@@ -36,7 +42,7 @@ not replace another.
 | Windows | 10/11 x64, OpenGL 3.3+ | `build/win64/BabyMonkey.exe` | [Windows desktop](#windows-desktop) |
 | iPhone | 64-bit ARM64, iOS 14+ | Xcode app → device or unsigned IPA | [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md), [`docs/IOS_SIDELOAD.md`](docs/IOS_SIDELOAD.md) |
 | Android | 64-bit ARM64, Android 7.0+ (API 24+), Vulkan | `build/android/BabyMonkey.apk` / `.aab` | [`docs/ANDROID_BUILD.md`](docs/ANDROID_BUILD.md) |
-| Browser | Desktop Chrome/Firefox/Safari, iPhone Safari, iPad Safari, Android Chrome | Static site in `web/dist/` | [`web/README.md`](web/README.md) |
+| Browser | Desktop Chrome/Firefox/Safari, iPhone Safari, iPad Safari, Android Chrome | Static site in `web/dist/` | [`web/README.md`](web/README.md), [`docs/WEB_PORT.md`](docs/WEB_PORT.md) |
 
 | | Windows | iPhone | Android | Browser |
 |---|---|---|---|---|
@@ -227,6 +233,11 @@ There was no Android release of the 2011 game to wrap: Kihon shipped it on iOS o
 32-bit ARM. This port is built from the existing C# reconstruction, not from an Android
 APK, and no original engine binary is used.
 
+**Full instructions:** [`docs/ANDROID_BUILD.md`](docs/ANDROID_BUILD.md) — SDK setup,
+editor and command-line export, debug vs release signing, Play Console upload, Android
+Studio and device checks. The research, feature audit and what could not be reproduced are
+in [`docs/ANDROID_PORT.md`](docs/ANDROID_PORT.md).
+
 | Setting | Value |
 |---|---|
 | ABI | `arm64-v8a` only (no 32-bit libraries) |
@@ -317,12 +328,6 @@ environment variables, so no keystore or password is committed. Without them the
 produces a debug-signed APK only; with them it builds a release APK and an upload-ready
 AAB. A Play Console upload still needs your own release key and Play account.
 
-Full step-by-step instructions — SDK setup, editor and command-line export, debug vs
-release signing, Play Console AAB upload, Android Studio, device checks and
-troubleshooting — are in [`docs/ANDROID_BUILD.md`](docs/ANDROID_BUILD.md). The research,
-feature audit, what could not be reproduced and verification limits are in
-[`docs/ANDROID_PORT.md`](docs/ANDROID_PORT.md).
-
 ### Limitations
 
 The APK/AAB build is verified, but visual gameplay could not be QA'd in this environment.
@@ -340,18 +345,24 @@ rights holders' permission.
 
 ## Browser edition
 
-A separate, standalone HTML5 version lives in [`web/`](web/README.md). It is **not** a
-Godot web export and it does not change the Windows, iOS or Android targets. The browser
-client reuses the same reconstructed rules, original sprites/audio and `Areas.kfab` level
-data, drawn with Canvas 2D and played through the Web Audio API. It is a complete game,
-not a landing page or a demo.
+A separate, standalone HTML5 version lives in `web/`. It is **not** a Godot web export and
+it does not change the Windows, iOS or Android targets. The browser client reuses the same
+reconstructed rules, original sprites/audio and `Areas.kfab` level data, drawn with Canvas
+2D and played through the Web Audio API. It is a complete game, not a landing page or a
+demo.
+
+**Full instructions:** [`web/README.md`](web/README.md) — run, test and deploy steps,
+project layout and browser support. The port audit — what is reused from the C# project,
+the feature-parity table and the verification limits — is in
+[`docs/WEB_PORT.md`](docs/WEB_PORT.md). Deployment links are
+[below](#deploy-the-browser-build).
 
 **What is in it**
 
 - the baby monkey riding backwards on the pig, with separate monkey and pig jumps and a
   smart jump;
 - the fixed-tick two-rider physics, jump arcs, coyote time and input buffering;
-- bananas, ripe bananas, coins, gems, pepper boost, combo/multiplier scoring and missions;
+- bananas, ripe bananas, coins, gems, pepper boost, combo/multiplier scoring;
 - streaming procedural areas, all seasonal costumes and the original parallax art;
 - particles, screen shake, the menu/run music tracks and all 36 sound effects;
 - menus, instructions, settings, pause, game over, replay and wings revive;
@@ -398,28 +409,69 @@ they stay clear of the ground where the characters run. Audio unlocks on the fir
 click or keypress (the browser autoplay rule); the header **SND** button mutes and unmutes,
 and the settings panel has separate music and effect sliders.
 
-### Deploy it anywhere static
+### Deploy the browser build
 
-The build is plain HTML/CSS/JS plus the game assets; there is no server, database, login
-or API, so Replit, Vercel and AWS all work. The only two settings that matter are the
-build directory (`web/`) and the base path (`VITE_BASE`):
+`web/dist/` is plain HTML/CSS/JS plus the game assets — no server, database, login or API
+— so every static host works, and several can serve the same build at once. The first
+three buttons deploy this repository in one click; the last two open the GitHub Pages and
+Cloudflare Pages flows, and the table lists the settings to enter there.
 
-| Host | What to do | Base path |
-|---|---|---|
-| **GitHub Pages** | The checked-in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds and deploys on pushes that touch `web/` or `assets/`. Set **Settings → Pages → Source** to **GitHub Actions** once; the site appears at `https://<user>.github.io/BananaHop/`. | `/BananaHop/` (the workflow sets it) |
-| **Vercel** | Import the repo, set **Root Directory** to `web`, Framework Preset **Vite**, Build Command `npm run build`, Output Directory `dist`. Or run `cd web && npx vercel --prod`. | `/` |
-| **Replit** | Import the repo, open a Shell, run `cd web && npm install && npm run dev -- --host 0.0.0.0`, then open the Webview. For a published static app use `npm run build` and serve `web/dist`. | `/` (or the Replit preview URL path) |
-| **AWS S3 + CloudFront** | `cd web && VITE_BASE=/ npm run build`, then `aws s3 sync dist/ s3://YOUR_BUCKET/ --delete`. Put CloudFront in front for HTTPS/caching, with `index.html` as the default root object. | `/` |
-| **Netlify / Cloudflare Pages / nginx** | Build with `npm run build` in `web/`, publish `web/dist/`. | `/` |
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FThatNoisy%2FBananaHop&project-name=bananahop&repository-name=bananahop&root-directory=web)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ThatNoisy/BananaHop)
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/ThatNoisy/BananaHop&base=web)
+[![Run the Pages workflow](https://img.shields.io/badge/GitHub%20Pages-run%20workflow-181717?logo=github&logoColor=white)](https://github.com/ThatNoisy/BananaHop/actions/workflows/pages.yml)
+[![Create a Cloudflare Pages project](https://img.shields.io/badge/Cloudflare%20Pages-create%20project-F38020?logo=cloudflare&logoColor=white)](https://dash.cloudflare.com/?to=/:account/workers-and-pages/create/pages)
 
-Use `VITE_BASE=/` for a root domain (Vercel, Replit, S3, custom domain). Use
-`VITE_BASE=/BananaHop/` only when the site is served from a repository subpath, as GitHub
-Pages does. If the base path is wrong, the page loads but the JS/CSS assets 404.
+| Host | How | Base / root dir | Build command | Output dir | Base path |
+|---|---|---|---|---|---|
+| **Vercel** | button above, or `cd web && npx vercel --prod` | `web` | `npm run build` | `dist` | `/` |
+| **Render** | button above (reads [`render.yaml`](render.yaml)) | `web` | `npm ci && npm run build` | `dist` | `/` |
+| **Netlify** | button above (reads [`web/netlify.toml`](web/netlify.toml)) | `web` | `npm run build` | `dist` | `/` |
+| **GitHub Pages** | link above → **Run workflow** | repo root | the workflow | `web/dist` | `/BananaHop/` |
+| **Cloudflare Pages** | link above → **Import an existing Git repository** | `web` | `npm run build` | `dist` | `/` |
+| **Replit** | import the repo, then `cd web && npm install && npm run dev -- --host 0.0.0.0` | `web` | `npm run build` | `dist` | `/` |
+| **AWS S3 + CloudFront** | `aws s3 sync` of a local build | `web` | `npm run build` | `dist` | `/` |
 
-Replit, Vercel and AWS can run the same build at once; they are independent copies of a
-static site. There is no shared backend or account to configure. The only caveat is the
-asset licence: the original Kihon art/audio are not MIT, so a **public** deployment needs
-the rights holders' permission regardless of whether it is Replit, Vercel or AWS.
+**Vercel** — the button clones the repository into your Git account with the Root
+Directory already set to `web` and deploys. It needs no environment variables.
+
+**Render** — the button reads `render.yaml`, which declares a static site rooted at `web`
+and rebuilds when `web/`, `assets/` or `render.yaml` changes. Accept the defaults and
+deploy.
+
+**Netlify** — the button clones the whole repository with **Base directory** set to `web`;
+`web/netlify.toml` supplies the build command and the `dist` publish directory. If you
+import the repository by hand instead, set **Base directory** to `web`. Do not clone only
+the `web/` subdirectory: the build copies the art and audio from `../assets`.
+
+**GitHub Pages** — the checked-in [`.github/workflows/pages.yml`](.github/workflows/pages.yml)
+builds and deploys on pushes to `main` that touch `web/` or `assets/`. Open
+[Settings → Pages](https://github.com/ThatNoisy/BananaHop/settings/pages) and set **Source**
+to **GitHub Actions** once, then run the
+[Deploy browser edition](https://github.com/ThatNoisy/BananaHop/actions/workflows/pages.yml)
+workflow whenever you want a manual deploy. The site appears at
+`https://<user>.github.io/BananaHop/`. This is the only host that needs a subpath base
+path; the workflow builds with `VITE_BASE=/BananaHop/` for you.
+
+**Cloudflare Pages** — the link opens **Workers & Pages → Create → Pages**, where you
+import the repository as a Pages project with Root directory `web`, Build command
+`npm run build` and Build output directory `dist`. Cloudflare's green *Deploy to
+Cloudflare* button deploys **Workers**, not Pages, and clones a single subdirectory, so it
+cannot build this repository (the build reads `assets/` from next to `web/`).
+
+**AWS S3 + CloudFront** — `cd web && VITE_BASE=/ npm run build`, then
+`aws s3 sync dist/ s3://YOUR_BUCKET/ --delete`. Put CloudFront in front for HTTPS and
+caching, with `index.html` as the default root object.
+
+**Base path.** Use `VITE_BASE=/` for a root domain (Vercel, Render, Netlify, Cloudflare
+Pages, Replit, S3, custom domain). Use `VITE_BASE=/BananaHop/` only when the site is
+served from a repository subpath, as GitHub Pages does. If the base path is wrong, the
+page loads but the JS/CSS assets 404.
+
+If you forked the repository, replace `ThatNoisy/BananaHop` in the button links with your
+own `user/repo`. The one caveat that applies to every host is licensing: the original
+Kihon art/audio are not MIT, so a **public** deployment needs the rights holders'
+permission no matter which host serves it.
 
 The save (high score, totals, audio settings, reduced motion) lives in `localStorage`
 under `bananahop.browser.v1`. Clearing site data resets it; the settings panel's **Reset
@@ -478,6 +530,7 @@ steps are in [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md); the unsigned-IPA route is
 | Xcode will not sign or install | Set a real Team ID (the preset ships `YOURTEAMID`), pick the Team in *Signing & Capabilities*, and enable Developer Mode on iOS 16+. |
 | Android app installs but shows a black screen | The preset uses Mobile/Vulkan. Use a phone with a working Vulkan driver; an x86_64 emulator cannot run the arm64 package. |
 | Browser page loads with no game or 404s | Wrong `VITE_BASE`. Use `/` for a root domain, `/BananaHop/` for a repository subpath. |
+| Browser deploy fails with "package.json not found" | Netlify, Render or Cloudflare Pages is building from the repository root. Set the base/root directory to `web` (`web/netlify.toml` and `render.yaml` already do this for their buttons). |
 | No sound in the browser | Browsers require a user gesture. Tap, click or press a key once (the header **SND** button unmutes); check the mute toggle and both volume sliders. |
 | Save disappeared | Windows: `%APPDATA%\BabyMonkey\`. iPhone/Android: the app sandbox, removed with the app. Browser: `localStorage` site data. |
 
