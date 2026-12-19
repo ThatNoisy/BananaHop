@@ -5,6 +5,9 @@ name: Build unsigned iOS IPA
 # when you need a fresh .ipa for sideloading.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - Main
 
 permissions:
   contents: read
