@@ -45,9 +45,9 @@ The static output is in `web/dist/`; serve that folder with any static host.
 |---|---|---|---|
 | Monkey jump | `A` / `←` | `X` | left button or left half of the game |
 | Pig jump | `D` / `→` / `↓` | `B` | right button or right half of the game |
-| Smart jump | `Space` / `W` / `↑` | `A` | either jump button |
+| Smart jump | `Space` / `W` / `↑` | `A` | — (keyboard/gamepad only) |
 | Pause | `P` / `Esc` | Start | pause button |
-| Mute | `M` | — | settings |
+| Mute | `M` | — | header/settings |
 | Fullscreen | `F` / `F11` | — | header/settings |
 
 Touch buttons use pointer events and multi-touch; each finger owns its own jump.

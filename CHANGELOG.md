@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Desktop window, vsync, resolution and mouse-cursor calls are skipped on mobile
 - Parser audit is skipped on mobile debug builds because packed assets are not a filesystem directory
 - iOS uses the Godot Mobile/Metal renderer, Android uses Mobile/Vulkan, and Windows keeps GL Compatibility; ETC2/ASTC and ARM64 settings are configured
+- README reorganised into per-platform guides (Windows, iPhone, Android, browser) with prerequisites, install, build, save-location, troubleshooting and licensing notes in one order
 - Notices and README now describe the Windows, iOS, Android and browser targets; original asset licensing is unchanged
 - Browser build keeps the Godot project untouched and is served as a separate static site
 

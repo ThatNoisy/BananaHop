@@ -29,6 +29,7 @@ never edited in Xcode: change it in the repository, re-export, rebuild.
 | Mac | Apple Silicon or Intel, current macOS. A Mac is mandatory for C# iOS export. |
 | Xcode | Free from the Mac App Store. Open it once, accept the licence, let it install its components. |
 | .NET SDK | .NET 8 (`dotnet --info` must work). Needed by Godot's .NET and the iOS NativeAOT publish. |
+| .NET workload | `ios` (`dotnet workload install ios`). The export publishes the C# assembly for `ios-arm64` with NativeAOT. |
 | Godot | **4.7.2 .NET** (`Godot_mono.app`), not the standard build. Install the same version's export templates. |
 | Apple ID | Free personal team is enough to run on your own iPhone. A paid Apple Developer Program membership is needed for Ad Hoc distribution, TestFlight and the App Store. |
 | iPhone | iPhone 14 Pro or any arm64 iPhone running iOS 14 or newer, plus a USB cable. |
@@ -50,6 +51,9 @@ sudo xcode-select -s /Applications/Xcode.app
 
 # .NET 8 SDK
 dotnet --info
+
+# iOS workload used by the NativeAOT publish
+dotnet workload install ios
 
 # Godot: use the .NET build (adjust the path if Godot is installed elsewhere)
 /Applications/Godot_mono.app/Contents/MacOS/Godot --version
