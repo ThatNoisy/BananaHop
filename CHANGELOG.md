@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Standalone browser edition** in `web/`: Canvas 2D rendering, Web Audio, keyboard/gamepad/touch input, responsive safe-area layout, localStorage high score and a static GitHub Pages build
+- Browser gameplay ported from the C# reconstruction: two-rider jump physics, combo scoring, bananas/coins/gems/pepper, destructible obstacles, area streaming and seasonal costumes
+- `web/tools/extract_content.py` flattens the original `.kfab`/`.kss` data into a browser manifest; `web/tools/prepare-assets.mjs` reuses the repository's PNG/WAV/MP3 assets without duplicating them in git
+- `.github/workflows/pages.yml` deploys the browser build to GitHub Pages
+- Browser README covering local setup, tests, controls, project layout, deployment and asset licensing
 - **iOS 64-bit ARM64 target** with an iOS export preset (`architectures/arm64=true`, iPhone device family, iOS 14.0 minimum)
 - On-screen monkey/pig jump buttons restored from the original UI art for touch devices, with safe-area-aware placement
 - Touch/mouse event separation (`emulate_mouse_from_touch=false`) and multi-touch hold/release handling
@@ -21,7 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Desktop window, vsync, resolution and mouse-cursor calls are skipped on mobile
 - Parser audit is skipped on mobile debug builds because packed assets are not a filesystem directory
 - iOS uses the Godot Mobile renderer (Metal target) while Windows keeps GL Compatibility; ETC2/ASTC and ARM64 settings are configured
-- Notices and README now describe the Windows and iOS targets; original asset licensing is unchanged
+- Notices and README now describe the Windows, iOS and browser targets; original asset licensing is unchanged
+- Browser build keeps the Godot project untouched and is served as a separate static site
 
 ### Preserved
 - Windows Desktop export preset and `build/win64/BabyMonkey.exe` path

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="theme-color" content="#1c2414" />
+    <meta
+      name="description"
+      content="Play Baby Monkey (Going Backwards on a Pig) in your browser. A faithful, fully playable port of the 2011 endless runner."
+    />
+    <title>Baby Monkey (Going Backwards on a Pig) — Browser Edition</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="site-header">
+        <a class="wordmark" href="./" aria-label="Baby Monkey home">
+          <span class="wordmark-mark" aria-hidden="true">BM</span>
+          <span class="wordmark-text">BABY MONKEY <em>browser edition</em></span>
+        </a>
+        <div class="header-actions">
+          <button id="header-sound" class="icon-button" type="button" aria-label="Mute sound">
+            <span aria-hidden="true">SND</span>
+          </button>
+          <button id="header-fullscreen" class="icon-button" type="button" aria-label="Fullscreen">
+            <span aria-hidden="true">FULL</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="game-wrap">
+        <section id="stage" class="stage" aria-label="Baby Monkey game">
+          <canvas
+            id="game"
+            width="480"
+            height="320"
+            tabindex="0"
+            aria-label="Side-scrolling game. Press A or the left touch button to jump the monkey, D or the right touch button to jump the pig."
+          ></canvas>
+          <div class="stage-shade" aria-hidden="true"></div>
+
+          <section id="loading" class="overlay loading-screen" aria-live="polite">
+            <div class="loading-brand">
+              <p class="eyebrow">A 2011 Kihon classic, still running</p>
+              <h1>BABY MONKEY</h1>
+              <p class="loading-sub">Going backwards on a pig</p>
+            </div>
+            <div class="loading-track" role="progressbar" aria-label="Loading game">
+              <span id="loading-fill"></span>
+            </div>
+            <p id="loading-text" class="loading-text">Waking the pig…</p>
+          </section>
+
+          <section id="menu" class="overlay menu-screen" hidden>
+            <div class="menu-top">
+              <p class="eyebrow">Kihon's 2011 endless runner</p>
+              <h1 class="game-title">
+                <span>BABY MONKEY</span>
+                <small>Going Backwards on a Pig</small>
+              </h1>
+            </div>
+            <div class="menu-actions">
+              <button
+                id="menu-settings"
+                class="art-button small-art"
+                type="button"
+                data-sheet="menus/ui_sprite_sheet.kss"
+                data-frame="options_btn.png"
+                aria-label="Settings"
+              >
+                <span class="fallback-label">SETTINGS</span>
+              </button>
+              <button
+                id="menu-play"
+                class="art-button play-art"
+                type="button"
+                data-sheet="menus/ui_sprite_sheet.kss"
+                data-frame="play_btn.png"
+                aria-label="Play"
+              >
+                <span class="fallback-label">PLAY</span>
+              </button>
+              <button
+                id="menu-help"
+                class="art-button small-art"
+                type="button"
+                data-sheet="menus/ui_sprite_sheet.kss"
+                data-frame="help_btn.png"
+                aria-label="How to play"
+              >
+                <span class="fallback-label">HOW TO PLAY</span>
+              </button>
+            </div>
+            <div class="menu-footer">
+              <p class="menu-stats">
+                <span>BEST <strong id="menu-best">0</strong></span>
+                <span>COINS <strong id="menu-coins">0</strong></span>
+                <span>BANANAS <strong id="menu-bananas">0</strong></span>
+              </p>
+              <p class="menu-hint">A / ← monkey jump · D / → pig jump · Space smart jump</p>
+            </div>
+          </section>
+
+          <section id="instructions" class="overlay panel-screen" hidden>
+            <div class="panel">
+              <div class="panel-head">
+                <p class="eyebrow">Two riders, two jump buttons</p>
+                <h2>HOW TO PLAY</h2>
+                <button id="instructions-close" class="close-button" type="button" aria-label="Close instructions">×</button>
+              </div>
+              <div class="control-grid">
+                <article>
+                  <h3>MONKEY</h3>
+                  <p><kbd>A</kbd> <kbd>←</kbd> or the left touch button</p>
+                  <p class="muted">Jump early to clear low hazards. Release for a shorter hop.</p>
+                </article>
+                <article>
+                  <h3>PIG</h3>
+                  <p><kbd>D</kbd> <kbd>→</kbd> <kbd>↓</kbd> or the right touch button</p>
+                  <p class="muted">The pig gives the pair extra height. Chain both jumps.</p>
+                </article>
+                <article>
+                  <h3>SMART JUMP</h3>
+                  <p><kbd>SPACE</kbd> <kbd>W</kbd> <kbd>↑</kbd></p>
+                  <p class="muted">Picks the grounded rider automatically. Gamepad A also works.</p>
+                </article>
+              </div>
+              <ul class="pickup-list">
+                <li><b>Banana</b> — point bonus and a coin.</li>
+                <li><b>Ripe banana</b> — a bigger combo and two coins.</li>
+                <li><b>Chili pepper</b> — eight seconds of boost. Smash obstacles for points.</li>
+                <li><b>Coin / gem</b> — bank monkey bucks for future runs.</li>
+              </ul>
+              <p class="legal-note">Original Kihon art and audio are included for archival preservation. No commercial use is granted.</p>
+              <button id="instructions-ok" class="text-button" type="button">GOT IT</button>
+            </div>
+          </section>
+
+          <section id="settings" class="overlay panel-screen" hidden>
+            <div class="panel settings-panel">
+              <div class="panel-head">
+                <p class="eyebrow">Make it yours</p>
+                <h2>SETTINGS</h2>
+                <button id="settings-close" class="close-button" type="button" aria-label="Close settings">×</button>
+              </div>
+              <label class="setting-row">
+                <span>Music</span>
+                <input id="music-volume" type="range" min="0" max="1" step="0.05" />
+                <output id="music-output">60%</output>
+              </label>
+              <label class="setting-row">
+                <span>Sound effects</span>
+                <input id="sfx-volume" type="range" min="0" max="1" step="0.05" />
+                <output id="sfx-output">80%</output>
+              </label>
+              <label class="setting-row setting-toggle">
+                <span>Mute all audio</span>
+                <input id="mute-toggle" type="checkbox" />
+              </label>
+              <label class="setting-row setting-toggle">
+                <span>Reduce screen shake</span>
+                <input id="motion-toggle" type="checkbox" />
+              </label>
+              <div class="setting-row setting-buttons">
+                <button id="settings-fullscreen" class="text-button" type="button">FULLSCREEN</button>
+                <button id="settings-reset-audio" class="text-button quiet" type="button">RESET AUDIO</button>
+              </div>
+              <p class="legal-note">
+                High score and progress stay in this browser. No account, login or network service is used.
+              </p>
+              <button id="settings-ok" class="text-button" type="button">DONE</button>
+            </div>
+          </section>
+
+          <section id="pause" class="overlay pause-screen" hidden>
+            <div class="modal-card pause-card">
+              <div
+                id="pause-title"
+                class="art-banner pause-banner"
+                data-sheet="menus/ui_sprite_sheet.kss"
+                data-frame="paused_title.png"
+                role="img"
+                aria-label="Paused"
+              ></div>
+              <p class="pause-score">SCORE <strong id="pause-score">0</strong></p>
+              <div class="modal-actions">
+                <button
+                  id="pause-resume"
+                  class="art-button wide-art"
+                  type="button"
+                  data-sheet="menus/ui_sprite_sheet.kss"
+                  data-frame="resume_btn.png"
+                  aria-label="Resume"
+                ><span class="fallback-label">RESUME</span></button>
+                <button id="pause-restart" class="text-button" type="button">RESTART RUN</button>
+                <button id="pause-settings" class="text-button quiet" type="button">SETTINGS</button>
+                <button id="pause-menu" class="text-button quiet" type="button">MAIN MENU</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="gameover" class="overlay gameover-screen" hidden>
+            <div class="modal-card gameover-card">
+              <div
+                id="gameover-banner"
+                class="art-banner gameover-banner"
+                data-sheet="menus/ui_sprite_sheet.kss"
+                data-frame="monkey_crashed_game_over_text.png"
+                role="img"
+                aria-label="Monkey crashed!"
+              ></div>
+              <p id="new-best" class="new-best" hidden>NEW BEST!</p>
+              <dl class="score-grid">
+                <div><dt>SCORE</dt><dd id="go-score">0</dd></div>
+                <div><dt>BEST</dt><dd id="go-best">0</dd></div>
+                <div><dt>BANANAS</dt><dd id="go-bananas">0</dd></div>
+                <div><dt>COINS</dt><dd id="go-coins">0</dd></div>
+              </dl>
+              <div class="modal-actions">
+                <button
+                  id="go-replay"
+                  class="art-button wide-art"
+                  type="button"
+                  data-sheet="menus/ui_sprite_sheet.kss"
+                  data-frame="replay_btn.png"
+                  aria-label="Replay"
+                ><span class="fallback-label">REPLAY</span></button>
+                <button id="go-revive" class="text-button wing-button" type="button">USE ANGEL WINGS · 50 COINS</button>
+                <button
+                  id="go-menu"
+                  class="art-button wide-art"
+                  type="button"
+                  data-sheet="menus/ui_sprite_sheet.kss"
+                  data-frame="main_menu_btn.png"
+                  aria-label="Main menu"
+                ><span class="fallback-label">MAIN MENU</span></button>
+              </div>
+            </div>
+          </section>
+
+          <button
+            id="pause-button"
+            class="touch-icon pause-touch"
+            type="button"
+            data-sheet="menus/ui_sprite_sheet.kss"
+            data-frame="pause_btn.png"
+            aria-label="Pause"
+          ></button>
+          <button
+            id="touch-left"
+            class="touch-icon jump-touch left"
+            type="button"
+            data-sheet="menus/ui_sprite_sheet.kss"
+            data-frame="monkey_jump_btn.png"
+            aria-label="Monkey jump"
+          ></button>
+          <button
+            id="touch-right"
+            class="touch-icon jump-touch right"
+            type="button"
+            data-sheet="menus/ui_sprite_sheet.kss"
+            data-frame="pig_jump_btn.png"
+            aria-label="Pig jump"
+          ></button>
+          <p id="sr-status" class="sr-only" aria-live="polite"></p>
+        </section>
+        <p class="below-hint">Keyboard, gamepad and touch. No install, no account.</p>
+      </main>
+
+      <footer class="site-footer">
+        <span>Browser port · original game by Kihon (2011)</span>
+        <span>Art and audio remain the property of their rights holders.</span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

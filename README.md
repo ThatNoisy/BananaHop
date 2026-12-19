@@ -109,6 +109,35 @@ prebuilt IPA is not committed to the repository.
 
 ---
 
+## Browser edition
+
+A separate, standalone HTML5 version lives in [`web/`](web/README.md). It is not a
+Godot web export and it does not change the Windows or iOS targets: the browser
+client reuses the same reconstructed gameplay, original sprites/audio and
+`Areas.kfab` level data, rendered with Canvas 2D.
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+`npm run build` produces a static site in `web/dist/`. The checked-in
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) publishes it to
+GitHub Pages at `/<repo-name>/`; set `VITE_BASE=/` for a custom domain. Controls
+are `A`/`←` for the monkey, `D`/`→` for the pig, `Space` for a smart jump and
+`P`/`Esc` to pause. On iPhone and Android the same jumps are separate multi-touch
+buttons that respect the display safe area.
+
+The browser port keeps high scores and totals in `localStorage`, uses the Web
+Audio API for effects, pauses when the tab is hidden and includes the source
+settings, instructions, pause and game-over screens. The intro movie, account
+service and store screens are intentionally not part of the web build. The
+original Kihon content remains subject to the licensing restrictions in
+[`NOTICE`](NOTICE); the MIT grant covers the browser source code only.
+
+---
+
 ## Building
 
 Requires the .NET 8 SDK and **Godot 4.7.2 Mono** (with its export templates installed).

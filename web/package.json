@@ -1,0 +1,23 @@
+{
+  "name": "bananahop-browser",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser port of Baby Monkey (Going Backwards on a Pig)",
+  "type": "module",
+  "scripts": {
+    "predev": "node tools/prepare-assets.mjs",
+    "dev": "vite",
+    "prebuild": "node tools/prepare-assets.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "prepare-assets": "node tools/prepare-assets.mjs",
+    "extract-content": "python3 tools/extract_content.py"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0",
+    "vitest": "^3.0.5",
+    "@types/node": "^22.13.1"
+  }
+}

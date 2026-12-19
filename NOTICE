@@ -1,4 +1,4 @@
-Baby Monkey (Going Backwards on a Pig) — native Windows and iOS port
+Baby Monkey (Going Backwards on a Pig) — native Windows/iOS port and browser edition
 
 Copyright © 2026 Klaus Klein
 
@@ -10,8 +10,8 @@ Scope of the MIT license
 ------------------------
 
 The MIT grant in the LICENSE file covers the source code of this port:
-everything under Scripts/, the project configuration, and the build and
-tooling files.
+everything under Scripts/ and web/src/, the project configuration, and the
+build and tooling files.
 
 It does not cover the original game content bundled in assets/. The artwork,
 audio, fonts, level data and studio ident remain the property of their
@@ -20,9 +20,9 @@ preservation and interoperability research. No ownership over that content is
 claimed by this repository, no license is granted over it, and it is expressly
 excluded from the permission granted by the MIT license.
 
-The iOS target uses the same original content. A signed iOS build may not be
-distributed or submitted to the App Store without permission from the rights
-holders.
+The iOS and browser targets use the same original content. A signed iOS build
+or a hosted/deployed browser build may not be distributed or submitted to the
+App Store without permission from the rights holders.
 
 See the "Legal status" section of README.md.
 
@@ -32,3 +32,4 @@ Third-party components
 
 Godot Engine 4.7.2 — MIT
 .NET 8 — MIT
+Vite, TypeScript and Vitest (browser build tooling only) — MIT
