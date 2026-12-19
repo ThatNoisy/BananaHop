@@ -23,15 +23,19 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # Prefer an Xcode 16 install when the runner image has one; .NET 8's iOS
-      # workload targets that SDK band. Otherwise keep the image default.
-      - name: Select Xcode
+      # .NET 8's iOS workload targets the Xcode 16 / iOS 18 SDK family.
+      # Select the newest installed Xcode 16 release, then explicitly install
+      # its iOS platform so xcodebuild archive does not fail with
+      # "iOS 18.0 Platform Not Installed".
+      - name: Select Xcode and install iOS platform
         run: |
-          xcode_app="$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort | tail -1 || true)"
+          set -euo pipefail
+          xcode_app="$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1 || true)"
           if [ -n "$xcode_app" ]; then
             sudo xcode-select -s "$xcode_app/Contents/Developer"
           fi
-                    xcodebuild -downloadPlatform iOS
+          xcodebuild -version
+          xcodebuild -downloadPlatform iOS
           xcodebuild -showsdks
 
       - name: Install the .NET iOS workload
