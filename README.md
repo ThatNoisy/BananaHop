@@ -84,9 +84,23 @@ The seasonal theme follows the system clock (October = Halloween, December = Chr
 An iOS target is included for 64-bit ARM64 iPhones. It uses the original two-button
 touch scheme (monkey on the left, pig on the right), sensor-landscape orientation and
 safe-area-aware HUD/menu layout. iOS keeps progress in the app sandbox, so deleting the
-app also deletes its save. Building requires macOS with Xcode and a signing team; see
-[`docs/IOS_PORT.md`](docs/IOS_PORT.md) for the audit, export, signing and install
-instructions. The Windows export preset and executable path are unchanged.
+app also deletes its save. The Windows export preset and executable path are unchanged.
+
+Building it needs a Mac. In short:
+
+1. Install Xcode, the .NET 8 SDK, and **Godot 4.7.2 .NET** with its export templates.
+2. In Godot open **Project → Export → iOS** and set **App Store Team ID** (the preset
+   ships with the placeholder `YOURTEAMID`) and a unique **Bundle Identifier**.
+3. Export to `build/ios/BabyMonkey.xcodeproj` — create `build/ios` first.
+4. Open that project in Xcode, choose your Team under **Signing & Capabilities**,
+   select the iPhone as the run destination, and press **Run** (⌘R).
+5. Enable **Settings → Privacy & Security → Developer Mode** once on iOS 16+, and trust
+   the developer app under **Settings → General → VPN & Device Management**.
+
+Full instructions — Mac setup, every preset option, the command-line export, device
+checks, Ad Hoc/TestFlight/App Store and a troubleshooting table — are in
+[`docs/IOS_BUILD.md`](docs/IOS_BUILD.md). The portability audit, port changes and
+licensing notes are in [`docs/IOS_PORT.md`](docs/IOS_PORT.md).
 
 
 ---
@@ -103,15 +117,18 @@ godot --headless --path . --export-release "Windows Desktop" build/win64/BabyMon
 
 The export preset is versioned in `export_presets.cfg`. Keep `BabyMonkey.sln` — without it the managed payload is silently omitted from the executable.
 
-For iOS, export the Xcode project on macOS after building and importing:
+For iOS, run the same build and import with the .NET editor on macOS, then export the
+Xcode project (the `build/ios` folder must exist first):
 
 ```bash
 mkdir -p build/ios
-DOTNET_ROOT=/path/to/dotnet godot --headless --path . --export-release "iOS" build/ios/BabyMonkey.xcodeproj
+/Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . --import
+/Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . \
+  --export-release "iOS" build/ios/BabyMonkey.xcodeproj
 ```
 
-Set your Apple Team ID, bundle identifier and signing in Xcode. Full steps, including
-free-provisioning and Ad Hoc/App Store notes, are in [`docs/IOS_PORT.md`](docs/IOS_PORT.md).
+Then set your team ID and signing in Xcode and run on the device. Step-by-step,
+including free provisioning and Ad Hoc/TestFlight/App Store: [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md).
 
 ---
 

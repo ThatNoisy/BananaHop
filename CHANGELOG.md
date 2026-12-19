@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Touch/mouse event separation (`emulate_mouse_from_touch=false`) and multi-touch hold/release handling
 - Sensor-landscape orientation and safe-area mapping for notched iPhones
 - iOS suspend/focus-out save of session progress and input configuration
-- `docs/IOS_PORT.md`: full C#/asset/dependency audit, Xcode signing/install guide, and licensing notes
+- `docs/IOS_PORT.md`: full C#/asset/dependency audit, port changes, and licensing notes
+- `docs/IOS_BUILD.md`: end-to-end Mac/Xcode build, signing, device-install, TestFlight/App Store and troubleshooting guide, linked from the README quick start
 
 ### Changed
 - `MemoryAuditor` uses `OS.GetStaticMemoryUsage()` on mobile while keeping the desktop process working-set path

@@ -10,8 +10,9 @@
 | Outcome | 0 build errors, 0 runtime warnings, dead code removed, packaging defect fixed |
 
 > **iOS portability:** the Windows-specific audit below is unchanged. The separate
-> [iOS port audit](IOS_PORT.md) covers all 61 current C# files, the iOS export preset,
-> touch/safe-area work and the Xcode signing/install procedure.
+> [iOS port audit](IOS_PORT.md) covers all 61 current C# files, the iOS export preset
+> and touch/safe-area work; [the iOS build guide](IOS_BUILD.md) has the Mac, Xcode,
+> signing and install steps.
 
 ---
 

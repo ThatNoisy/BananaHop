@@ -1,12 +1,14 @@
 # iOS 64-bit ARM64 Port
 
-This document records the iOS portability audit and the steps to build, sign and
-install the game on an iPhone 14 Pro. It is an addition to the existing Windows
-target; the gameplay code and the Windows export preset are preserved.
+This document records the iOS portability audit and what the port changes. The
+build, signing and install procedure is in [`IOS_BUILD.md`](IOS_BUILD.md); this
+page covers why the port is viable and what it touches. It is an addition to the
+existing Windows target; the gameplay code and the Windows export preset are
+preserved.
 
 > **Status:** source-level port complete, iOS export preset added, device build
 > not executed in this repository's Linux CI environment. iOS C# export is still
-> marked experimental by Godot. See [Verification limits](#verification-limits).
+> marked experimental by Godot. See [Verification limits](#5-verification-limits).
 
 ---
 
@@ -280,102 +282,36 @@ without changing the JSON field names.
 
 ---
 
-## 4. Export through Xcode
+## 4. Building, signing and installing
 
-### Prerequisites
+The end-to-end procedure — Mac and Xcode setup, every preset field, the export
+command, Developer Mode, installing on the phone, the checks to run on device,
+Ad Hoc/TestFlight/App Store and a symptom table — lives in
+[`IOS_BUILD.md`](IOS_BUILD.md). What is specific to this port:
 
-1. A Mac running a current macOS.
-2. Xcode from the Mac App Store, opened once, with the license accepted and
-   command-line tools installed (`xcode-select -p` should print a path).
-3. .NET 8 SDK installed.
-4. Godot **4.7.2 Mono** with the **iOS export templates** installed.
-5. An Apple ID. A free personal team can install on your own iPhone; a paid
-   Apple Developer Program membership is needed for Ad Hoc distribution and the
-   App Store.
-6. An iPhone 14 Pro (or any arm64 iPhone) with a cable.
+- the preset keeps **Export Project Only** on, so Godot writes
+  `build/ios/BabyMonkey.xcodeproj` and Xcode owns signing;
+- the export must run on macOS; the engine refuses a C# iOS export anywhere else
+  (the message ends in `requires macOS`);
+- the Xcode project links the NativeAOT framework and the `.pck` in place, so
+  re-export after any C# or asset change rather than rebuilding stale output;
+- the team ID (`YOURTEAMID` placeholder) and the bundle identifier are the only
+  values you normally edit; the app icon in the repository is 512×512 and Godot
+  upscales it, so supply a 1024×1024 icon before App Store submission.
 
-### Configure the preset
-
-In Godot: **Project → Export → iOS**.
-
-- Set **App Store Team ID** to your 10-character Team ID.
-- Set a unique **Bundle Identifier** (the repository default is
-  `com.thatnoisy.bananahop`).
-- Keep **Architecture → arm64** checked. Do not use the simulator for the device build.
-- Keep **Export Project Only** checked for the first build; this lets Xcode own
-  signing instead of requiring a provisioning profile during Godot export.
-- Release method defaults to **Development**. Change it to **App Store** only
-  when you are intentionally producing a distribution archive.
-
-If you use the command line, set the team ID in the export preset first:
+Minimal command-line export once the team ID is filled in:
 
 ```bash
 mkdir -p build/ios
 dotnet build BabyMonkey.sln -c Release
-godot --headless --path . --import
-godot --headless --path . --export-release "iOS" build/ios/BabyMonkey.xcodeproj
+/Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . --import
+/Applications/Godot_mono.app/Contents/MacOS/Godot --headless --path . \
+  --export-release "iOS" build/ios/BabyMonkey.xcodeproj
 ```
 
-The output is `build/ios/BabyMonkey.xcodeproj` (the Xcode project), together with
-the `.pck` and the NativeAOT framework next to it. Godot requires the parent
-`build/ios` directory to exist before exporting. Godot will refuse a C# iOS
-export on Linux/Windows; that is expected and is an engine limitation, not a
-project error.
-
-### Sign in Xcode
-
-1. Open `build/ios/BabyMonkey.xcodeproj`.
-2. Select the project, then the app target.
-3. Open **Signing & Capabilities**.
-4. Check **Automatically manage signing**.
-5. Select your **Team**.
-6. Confirm the bundle identifier matches the one in the Godot preset.
-7. Set a unique **Build** number if Xcode asks.
-
-For a free personal team, Xcode creates a development provisioning profile and
-signs the app for your registered device. A paid team can use Ad Hoc or App Store
-distribution later.
-
-### Install on the iPhone
-
-1. Connect the iPhone, unlock it, and tap **Trust** when asked to trust the Mac.
-2. On iOS 16+, enable **Settings → Privacy & Security → Developer Mode**, then
-   reboot the phone.
-3. In Xcode, choose the iPhone as the run destination.
-4. Press **Run** (⌘R). Xcode builds the arm64 app, installs it and launches it.
-5. If this is a free/personal team build, open
-   **Settings → General → VPN & Device Management**, select the developer app,
-   and tap **Trust**.
-6. Free provisioning expires after 7 days; re-run from Xcode to renew. Paid
-   development/Ad Hoc profiles last longer.
-
-The game starts in sensor landscape. The left and right on-screen buttons are
-inside the safe area, clear of the notch and home indicator.
-
-### Ad Hoc / App Store
-
-- **Ad Hoc:** register each device UDID in the Apple Developer portal, create an
-  Ad Hoc provisioning profile, set the preset's release method to **Ad Hoc**, and
-  archive/export the `.ipa` from Xcode. Install with Apple Configurator, Finder,
-  or Xcode's **Devices and Simulators** window.
-- **App Store:** set release method to **App Store**, bump the build number,
-  choose **Product → Archive**, then **Distribute App**. This requires a paid
-  account, App Store review, and the rights to distribute the original Kihon
-  content.
-- Never commit a signed `.ipa`, provisioning profile, certificate, private key or
-  other signing secret to the repository.
-
-### Troubleshooting
-
-| Symptom | Fix |
-|---|---|
-| `Exporting to an Apple Embedded platform when using C#/.NET ... requires macOS` | Export on macOS; this is expected on Linux/Windows. |
-| `App Store Team ID not specified` | Replace `YOURTEAMID` with your real 10-character team ID. |
-| Signing error in Xcode | Select the correct Team, use a unique bundle id, and let Xcode manage signing. |
-| App installs but will not launch | Trust the developer in Settings → General → VPN & Device Management; check the Xcode device console. |
-| `xcode-select` error | `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`. |
-| Save/leaderboard appears empty after reinstall | iOS deletes the app sandbox on uninstall; this is expected. Copy the JSON out first if preserving a run matters. |
-| Intro video is blank | The game falls back after its startup timeout; confirm Theora playback in the device console if it persists. |
+The output is `build/ios/BabyMonkey.xcodeproj` and `build/ios/BabyMonkey.pck`;
+the NativeAOT framework and .NET publish output stay under `.godot/mono/` and are
+referenced in place by the Xcode project.
 
 ---
 
