@@ -103,7 +103,7 @@ export class Game {
     this.tierTimer = 0;
     this.parallax.prevGrass = this.parallax.grass;
     this.audio.resume();
-    this.audio.playMusic('game');
+    this.audio.playMusic('game', true);
   }
 
   pause(): void {
@@ -179,7 +179,7 @@ export class Game {
     this.backgroundGame = true;
     this.input.setEnabled(true);
     this.audio.resume();
-    this.audio.playMusic('game');
+    this.audio.playMusic('game', true);
     this.saveNow();
   }
 

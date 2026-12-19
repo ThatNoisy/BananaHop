@@ -187,13 +187,18 @@ function syncCanvasSize(): void {
   game.renderer.setLogicalWidth((box.width / box.height) * 320);
 }
 
-const playButton = byId<HTMLButtonElement>('menu-play');
-playButton.addEventListener('click', () => {
+function startGameFromUi(fromMenu: boolean): void {
   if (!game) return;
-  void audio.unlock().then(() => audio.playMusic('game'));
   game.startGame();
+  void audio.unlock().then(() => {
+    if (fromMenu) audio.play('YaYaYaYa.wav');
+    audio.play('Baby Monkey Intro.wav');
+  });
   syncUI();
-});
+}
+
+const playButton = byId<HTMLButtonElement>('menu-play');
+playButton.addEventListener('click', () => startGameFromUi(true));
 
 byId('menu-help').addEventListener('click', () => {
   if (!game) return;
@@ -226,8 +231,7 @@ byId('pause-resume').addEventListener('click', () => {
   syncUI();
 });
 byId('pause-restart').addEventListener('click', () => {
-  game?.startGame();
-  syncUI();
+  startGameFromUi(false);
 });
 byId('pause-settings').addEventListener('click', () => {
   game?.openSettings(true);
@@ -239,8 +243,7 @@ byId('pause-menu').addEventListener('click', () => {
 });
 
 byId('go-replay').addEventListener('click', () => {
-  game?.startGame();
-  syncUI();
+  startGameFromUi(false);
 });
 byId('go-menu').addEventListener('click', () => {
   game?.returnToMenu();
@@ -367,6 +370,7 @@ function updateLoading(loaded: number, total: number): void {
 }
 
 async function boot(): Promise<void> {
+  audio.preloadMusic();
   try {
     await assets.load(updateLoading);
   } catch (error) {

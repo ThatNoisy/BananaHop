@@ -43,6 +43,7 @@ export function collectPickup(type: PickupType, ctx: PickupContext): string | nu
       const tier = combo.addTrick(3);
       addTrauma(0.4);
       session.addPickupBonus(combo.calculateScore(200));
+      playSound('bloopy.wav');
       playSound('score_ring_pepper.wav');
       return tier;
     }

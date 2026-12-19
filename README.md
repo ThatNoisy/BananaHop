@@ -130,7 +130,8 @@ are `A`/`←` for the monkey, `D`/`→` for the pig, `Space` for a smart jump an
 buttons that respect the display safe area.
 
 The browser port keeps high scores and totals in `localStorage`, uses the Web
-Audio API for effects, pauses when the tab is hidden and includes the source
+Audio API for effects and plays both original music tracks (the menu synth theme
+and the in-run loop), pauses when the tab is hidden and includes the source
 settings, instructions, pause and game-over screens. The intro movie, account
 service and store screens are intentionally not part of the web build. The
 original Kihon content remains subject to the licensing restrictions in

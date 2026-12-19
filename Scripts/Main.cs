@@ -626,6 +626,7 @@ public partial class Main : Node2D
 
     private void StartGame()
     {
+        bool fromMenu = _state == GameState.Menu;
         _state = GameState.Playing;
         _captureState = KeyCaptureState.Idle;
         _captureFeedbackTimer = 0.0f;
@@ -649,6 +650,11 @@ public partial class Main : Node2D
         _prevBgXTrees = _bgXTrees;
         _prevBgXGrass = _bgXGrass;
         ResumeSessionAudio();
+        if (fromMenu)
+        {
+            _assetMgr.PlaySound("YaYaYaYa.wav");
+        }
+        _assetMgr.PlaySound("Baby Monkey Intro.wav");
         _assetMgr.PlayMusic("BabyMonkeyLoopable.mp3", true);
     }
 
@@ -3495,6 +3501,7 @@ public partial class Main : Node2D
                                 _combo.AddTrick(3);
                                 _camera.AddTrauma(0.40f);
                                 _session.AddPickupBonus(_combo.CalculateScore(200));
+                                _assetMgr.PlaySound("bloopy.wav");
                                 _assetMgr.PlaySound("score_ring_pepper.wav");
                                 break;
                             case PickupKind.Gem:

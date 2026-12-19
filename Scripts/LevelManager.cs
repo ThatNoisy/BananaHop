@@ -575,6 +575,10 @@ public class LevelManager
                         {
                             sound = "halloween_spider.wav";
                         }
+                        else if (lowerPfn.Contains("zombieroll"))
+                        {
+                            sound = "witch.wav";
+                        }
                         else if (lowerPfn.Contains("zombie"))
                         {
                             sound = "halloween_zombie.wav";

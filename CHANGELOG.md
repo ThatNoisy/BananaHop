@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Standalone browser edition** in `web/`: Canvas 2D rendering, Web Audio, keyboard/gamepad/touch input, responsive safe-area layout, localStorage high score and a static GitHub Pages build
+- Both original music tracks in the browser and iOS builds: cached/preloaded menu and in-run loops, music volume/mute on the web, and the iOS Playback audio session so music is audible with the silent switch on
+- Every original WAV effect under `assets/audio` is wired in the native build and available to the browser; the previously unused intro jingle, menu vocal, pepper bloop and witch explosion now play at their source events
 - Browser gameplay ported from the C# reconstruction: two-rider jump physics, combo scoring, bananas/coins/gems/pepper, destructible obstacles, area streaming and seasonal costumes
 - `web/tools/extract_content.py` flattens the original `.kfab`/`.kss` data into a browser manifest; `web/tools/prepare-assets.mjs` reuses the repository's PNG/WAV/MP3 assets without duplicating them in git
 - `.github/workflows/pages.yml` deploys the browser build to GitHub Pages

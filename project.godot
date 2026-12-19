@@ -22,6 +22,10 @@ boot_splash/show_image=false
 boot_splash/stretch_mode=0
 config/icon="res://app_icon.png"
 
+[audio]
+
+general/ios/session_category=3
+
 [debug]
 
 settings/stdout/verbose_stdout=false

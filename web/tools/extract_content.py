@@ -257,6 +257,8 @@ def obstacle_sound(prefab: str, obs: dict) -> str | None:
         return "halloween_scarecrow.wav"
     if "spider" in key:
         return "halloween_spider.wav"
+    if "zombieroll" in key:
+        return "witch.wav"
     if "zombie" in key:
         return "halloween_zombie.wav"
     if "witch" in key:

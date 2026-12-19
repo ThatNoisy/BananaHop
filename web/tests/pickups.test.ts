@@ -45,11 +45,12 @@ describe('pickup rules', () => {
   });
 
   it('starts the eight-second pepper boost', () => {
-    const { hero, session, ctx } = context();
+    const { hero, session, sounds, ctx } = context();
     collectPickup('pepper', ctx);
     expect(hero.isInvincible).toBe(true);
     expect(hero.invincibleTimer).toBe(8);
     expect(session.bonusScore).toBe(290);
+    expect(sounds).toEqual(['bloopy.wav', 'score_ring_pepper.wav']);
   });
 
   it('gives a gem five coins and a streak', () => {

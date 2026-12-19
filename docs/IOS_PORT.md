@@ -182,10 +182,26 @@ Legend:
 | Godot plugins/addons | None in this repository. |
 | PNG textures | Standard imported `CompressedTexture2D`; the ETC2/ASTC setting is enabled for iOS export validation, but the current assets stay lossless. |
 | Bitmap fonts | `.fnt` imported `FontFile`; cross-platform. |
-| MP3/WAV audio | Godot `AudioStreamMP3`/`AudioStreamWAV`; cross-platform. |
+| MP3/WAV audio | Godot `AudioStreamMP3`/`AudioStreamWAV`; cross-platform. The two music tracks are loaded through the same `.import`-aware audio cache as effects. |
 | OGV intro video | Theora decoder is present in the iOS export template; confirm on device. |
 | `.kfab`, `.kscene`, `.kss`, `.kata`, `.kparticle`, `.plist` | Raw assets read through `FileAccess`; packed by the iOS preset. |
 | Save/config/leaderboards | `user://` sandbox; JSON files remain compatible with the Windows schema. |
+
+### Music on iOS
+
+The menu track (`BabyMonkeySynth.mp3`) and the in-run track
+(`BabyMonkeyLoopable.mp3`) are ordinary imported MP3 resources, so they travel in
+the iOS `.pck` with the rest of `assets/`. They are resolved through the
+discovered audio cache rather than a second direct `ResourceLoader` lookup,
+which keeps packed builds and loose editor runs on the same path. The project
+also sets `audio/general/ios/session_category=3` (Playback), so music is audible
+even when the iPhone ring/silent switch is on; normal device volume and the
+in-game sound toggle still apply.
+
+`AssetManager.DiscoverAudio` loads all 36 WAV effects plus both MP3 tracks. The
+intro jingle, menu vocal, pepper bloop and witch explosion are triggered from
+the same source events as the rest of the sound set, so no file under
+`assets/audio` is left unused.
 
 ### Windows-specific findings and disposition
 

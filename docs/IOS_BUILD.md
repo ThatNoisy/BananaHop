@@ -216,6 +216,11 @@ Run through this once per device before calling a build good:
 - the intro plays, or is skipped, without a black screen;
 - touch: left button / left half = monkey jump, right button / right half = pig
   jump, two fingers at once both register, pause opens and closes;
+- music: the menu theme starts on the main menu, the run loop starts on Play,
+  returning to the menu swaps back, and both obey the in-game sound toggle;
+- effects: starting a run plays the intro jingle, the menu Play action plays its
+  vocal, and bananas, pepper, crashes, power-ups and destructible obstacles all
+  make their source sounds;
 - gameplay matches the Windows build: speed, jump arcs, score, combo tiers,
   missions, store and credits;
 - background the app (swipe up), reopen it: the run is still there and audio

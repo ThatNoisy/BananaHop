@@ -71,7 +71,10 @@ buttons clear of the ground where the characters run.
   and hit-stop.
 - Seasonal costumes selected from the system month (October/December), matching
   `SeasonalResolver`.
-- Music and effects with mute/volume controls, unlocked only after a user gesture.
+- Both original soundtrack tracks (`BabyMonkeySynth.mp3` for menus,
+  `BabyMonkeyLoopable.mp3` during a run) plus the original WAV effects, with
+  separate music/effect volume and mute controls, unlocked only after a user
+  gesture.
 
 Not included: the original intro movie (Theora is not a browser format), the
 account/leaderboard service, and the store/coin-pack screens. The angel-wings
@@ -150,8 +153,18 @@ Current Safari (iOS 16.4+) and Firefox support those features. The game is a
 landscape experience; portrait remains playable with letterboxing.
 
 HTMLAudio is used for the two long music tracks so decoding stays off the main
-thread, and effects are decoded lazily through Web Audio. The page pauses the
-audio context, the simulation and the music when the tab is hidden.
+thread, and effects are decoded lazily through Web Audio. Both tracks are
+preloaded in hidden media elements while the sprites and fonts load, then cached
+for the rest of the session. Playback starts inside the first click or keypress
+that unlocks audio, so it also works on iPhone Safari; the music volume slider
+still applies. The page pauses the audio context, the simulation and the music
+when the tab is hidden. Every WAV in `assets/audio` is copied into the build;
+gameplay and menu events load their effects on demand, including the intro
+jingle, menu vocal, pepper bloop and witch explosion.
+
+If an iPhone has the hardware silent switch on, Safari mutes HTML audio (the
+same rule applies to Web Audio); the game cannot override that switch. Use the
+phone's volume buttons or turn silent mode off for music in the browser build.
 
 ## Licensing
 

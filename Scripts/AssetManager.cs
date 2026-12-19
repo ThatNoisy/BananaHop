@@ -589,31 +589,50 @@ public class AssetManager
     {
         _musicLooping = loop;
         string fullPath = relPath.StartsWith("res://") ? relPath : $"res://assets/{relPath}";
-
-        if (!_musicStreams.TryGetValue(fullPath, out AudioStream stream))
+        AudioStream stream = ResolveMusicStream(fullPath);
+        if (stream == null)
         {
-            if (ResourceLoader.Exists(fullPath))
-            {
-                stream = GD.Load<AudioStream>(fullPath);
-                if (stream != null)
-                {
-                    _musicStreams[fullPath] = stream;
-                }
-            }
+            GameLog.Warn("AssetManager", $"Music stream not found: {fullPath}");
+            return;
         }
 
+        if (stream is AudioStreamMP3 mp3)
+        {
+            mp3.Loop = loop;
+        }
+        if (_musicPlayer.Stream != stream || !_musicPlayer.Playing)
+        {
+            _musicPlayer.Stream = stream;
+            _musicPlayer.Play();
+        }
+    }
+
+    /// <summary>
+    /// Reuses the stream already loaded by <see cref="DiscoverAudio"/>. That path recovers
+    /// imported MP3s from their .import sidecars in a packed iOS build, so music does not
+    /// depend on the source file still being present on disk.
+    /// </summary>
+    private AudioStream ResolveMusicStream(string fullPath)
+    {
+        if (_musicStreams.TryGetValue(fullPath, out AudioStream cached))
+        {
+            return cached;
+        }
+
+        AudioStream stream = null;
+        if (_sounds.TryGetValue(Path.GetFileName(fullPath), out AudioStream discovered))
+        {
+            stream = discovered;
+        }
+        if (stream == null && ResourceLoader.Exists(fullPath))
+        {
+            stream = GD.Load<AudioStream>(fullPath);
+        }
         if (stream != null)
         {
-            if (stream is AudioStreamMP3 mp3)
-            {
-                mp3.Loop = loop;
-            }
-            if (_musicPlayer.Stream != stream || !_musicPlayer.Playing)
-            {
-                _musicPlayer.Stream = stream;
-                _musicPlayer.Play();
-            }
+            _musicStreams[fullPath] = stream;
         }
+        return stream;
     }
 
     public bool IsMusicPaused => _musicPlayer.StreamPaused;
