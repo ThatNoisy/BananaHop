@@ -23,17 +23,18 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # Use the newest installed Xcode 16 release. GitHub-hosted macOS
-      # images already provision Xcode's SDKs; do not call
-      # "xcodebuild -downloadPlatform", which can fail when CoreSimulator
-      # is unavailable even though the device SDK is installed.
-      - name: Select and initialize Xcode
+      # Godot's iOS template references symbols introduced in the iOS 26 SDK.
+      # Select Xcode 26 rather than the macOS-15 image's Xcode 16.4 default.
+      - name: Select and initialize Xcode 26
         run: |
           set -euo pipefail
-          xcode_app="$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1 || true)"
-          if [ -n "$xcode_app" ]; then
-            sudo xcode-select -s "$xcode_app/Contents/Developer"
+          xcode_app="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -z "$xcode_app" ]; then
+            echo "error: Xcode 26 is not installed on this runner" >&2
+            ls -d /Applications/Xcode*.app || true
+            exit 1
           fi
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
           sudo xcodebuild -license accept
           sudo xcodebuild -runFirstLaunch
           xcodebuild -version
