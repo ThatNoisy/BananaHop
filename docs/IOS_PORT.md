@@ -313,6 +313,12 @@ The output is `build/ios/BabyMonkey.xcodeproj` and `build/ios/BabyMonkey.pck`;
 the NativeAOT framework and .NET publish output stay under `.godot/mono/` and are
 referenced in place by the Xcode project.
 
+The manual `Build unsigned iOS IPA` GitHub Actions workflow and the local Mac
+`ci/build-unsigned-ipa.sh` script produce an unsigned IPA for
+Sideloadly/AltStore without a team ID or provisioning profile. That path is
+documented separately in [`IOS_SIDELOAD.md`](IOS_SIDELOAD.md); it is for personal
+device installs, not for TestFlight or the App Store.
+
 ---
 
 ## 5. Verification limits
@@ -323,6 +329,8 @@ Xcode project is generated. No Mac, Xcode, signing identity or physical iPhone
 is available here, so the following are **not** claimed as verified:
 
 - a complete Godot-to-Xcode export on macOS;
+- the GitHub Actions unsigned-IPA workflow (it needs a macOS runner, so it has
+  not been executed from this Linux environment);
 - signing and installation on a physical iPhone 14 Pro;
 - NativeAOT `System.Text.Json` behaviour on device;
 - Theora intro playback on device;

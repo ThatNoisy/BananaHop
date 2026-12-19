@@ -1,0 +1,56 @@
+name: Build unsigned iOS IPA
+
+# Manual only: this downloads Godot plus the full export templates (~1.4 GB)
+# and uses a macOS runner for a NativeAOT export. Run it from the Actions tab
+# when you need a fresh .ipa for sideloading.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unsigned-ipa:
+    name: Unsigned arm64 IPA
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # Prefer an Xcode 16 install when the runner image has one; .NET 8's iOS
+      # workload targets that SDK band. Otherwise keep the image default.
+      - name: Select Xcode
+        run: |
+          xcode_app="$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort | tail -1 || true)"
+          if [ -n "$xcode_app" ]; then
+            sudo xcode-select -s "$xcode_app/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install the .NET iOS workload
+        run: dotnet workload install ios
+
+      - name: Set up Godot 4.7.2 .NET and export templates
+        uses: chickensoft-games/setup-godot@v2.5.0
+        with:
+          version: 4.7.2
+          use-dotnet: true
+          include-templates: true
+          cache: true
+
+      - name: Build unsigned IPA
+        run: ci/build-unsigned-ipa.sh
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: BananaHop-unsigned-ipa
+          path: build/ios/BananaHop-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

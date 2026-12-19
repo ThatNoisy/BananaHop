@@ -6,3 +6,6 @@
 /export_presets.cfg
 /save_data.json
 *~
+
+# Unsigned IPA build artifacts (see docs/IOS_SIDELOAD.md)
+*.ipa

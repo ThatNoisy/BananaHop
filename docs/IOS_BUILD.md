@@ -155,7 +155,9 @@ Two consequences worth remembering:
   Xcode alone will happily rebuild stale game code.
 
 `build/` is in `.gitignore`. Never commit the exported project, a `.pck`, an
-`.ipa`, a provisioning profile or a signing identity.
+`.ipa`, a provisioning profile or a signing identity. If you only need an
+unsigned IPA for sideloading, the manual GitHub Actions workflow does the export
+and packaging for you — see [`IOS_SIDELOAD.md`](IOS_SIDELOAD.md).
 
 ---
 
@@ -250,7 +252,20 @@ you are doing.
 
 ---
 
-## 9. Common problems
+## 9. Unsigned IPA for sideloading
+
+A signed distribution build is not the same thing as an unsigned IPA that
+Sideloadly or AltStore can re-sign with your own Apple ID. The repository has a
+manual **Build unsigned iOS IPA** GitHub Actions workflow for that, and a
+`ci/build-unsigned-ipa.sh` script for a local Mac. It needs no team ID,
+certificate or provisioning profile, but it cannot be installed without a
+sideloading tool and cannot be uploaded to TestFlight or the App Store.
+
+Full steps: [`IOS_SIDELOAD.md`](IOS_SIDELOAD.md).
+
+---
+
+## 10. Common problems
 
 | Symptom | Cause and fix |
 |---|---|
@@ -272,13 +287,15 @@ you are doing.
 
 ---
 
-## 10. Where this repository stops
+## 11. Where this repository stops
 
 The port, preset and touch controls are in the working tree, and the export was
 verified as far as a non-Mac host allows (preset recognised, C# compile, import,
 headless startup, Windows export). The Mac, Xcode, signing and device steps above
 have not been executed by this repository, because no Mac or iPhone is available
-to it. See [Verification limits](IOS_PORT.md#5-verification-limits).
+to it. The unsigned-IPA GitHub Actions workflow and `ci/build-unsigned-ipa.sh`
+also need a macOS runner/Xcode and have not been run here. See
+[Verification limits](IOS_PORT.md#5-verification-limits).
 
 The original Kihon assets are not MIT-licensed. A signed build may not be
 redistributed or submitted to the App Store without the rights holders'

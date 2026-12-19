@@ -102,6 +102,10 @@ checks, Ad Hoc/TestFlight/App Store and a troubleshooting table — are in
 [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md). The portability audit, port changes and
 licensing notes are in [`docs/IOS_PORT.md`](docs/IOS_PORT.md).
 
+If you do not have a Mac, the manual **Build unsigned iOS IPA** GitHub Actions
+workflow builds an unsigned `.ipa` artifact on a macOS runner; sideload it with
+Sideloadly or AltStore. See [`docs/IOS_SIDELOAD.md`](docs/IOS_SIDELOAD.md). A
+prebuilt IPA is not committed to the repository.
 
 ---
 
@@ -129,6 +133,8 @@ mkdir -p build/ios
 
 Then set your team ID and signing in Xcode and run on the device. Step-by-step,
 including free provisioning and Ad Hoc/TestFlight/App Store: [`docs/IOS_BUILD.md`](docs/IOS_BUILD.md).
+For an unsigned IPA (GitHub Actions or a local Mac) and sideloading instructions,
+see [`docs/IOS_SIDELOAD.md`](docs/IOS_SIDELOAD.md).
 
 ---
 
