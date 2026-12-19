@@ -158,6 +158,8 @@ public partial class Main : Node2D
     private Rect2 _replayBtnRect;
     private Rect2 _mainMenuBtnRect;
     private Rect2 _pauseBtnRect;
+    private Rect2 _monkeyJumpBtnRect;
+    private Rect2 _pigJumpBtnRect;
     private Rect2 _resumeBtnRect;
     private Rect2 _settingsPauseBtnRect;
     private Rect2 _restartPauseBtnRect;
@@ -322,6 +324,7 @@ public partial class Main : Node2D
     private Rect2 _currentSafeRect = new Rect2(24.0f, 20.0f, 1872.0f, 1040.0f);
 
     private readonly string _saveFilePath = "user://save_data.json";
+    private bool _saveLoaded;
 
     public Main()
     {
@@ -334,7 +337,7 @@ public partial class Main : Node2D
         Engine.PhysicsTicksPerSecond = 60;
         Engine.MaxPhysicsStepsPerFrame = 8;
 
-        if (OS.IsDebugBuild())
+        if (OS.IsDebugBuild() && !OS.HasFeature("mobile"))
         {
             ParserAuditor.RunAudit("res://assets", "user://parsers_report.txt");
         }
@@ -384,7 +387,10 @@ public partial class Main : Node2D
         GameIdentity.ApplyWindowBranding();
         _intro.Initialize(_assetMgr, this);
 
-        DisplayServer.WindowSetMinSize(new Vector2I(640, 360));
+        if (!OS.HasFeature("mobile"))
+        {
+            DisplayServer.WindowSetMinSize(new Vector2I(640, 360));
+        }
         ApplyHardwareConfig();
         if (_debugOverlay.Visible)
         {
@@ -392,6 +398,7 @@ public partial class Main : Node2D
         }
 
         LoadSaveData();
+        _saveLoaded = true;
         _season = SeasonalResolver.ResolveSeason(_session.EquippedCostumeId);
         _hero.Season = _season;
         _state = GameState.Loading;
@@ -408,10 +415,13 @@ public partial class Main : Node2D
         else if (what == NotificationExitTree && !_isExiting)
         {
             _isExiting = true;
-            SaveGameData();
+            if (_saveLoaded)
+            {
+                SaveGameData();
+            }
             _assetMgr?.StopAllAudio();
         }
-        else if (what == NotificationApplicationFocusIn || what == NotificationWMWindowFocusIn)
+        else if (what == NotificationApplicationResumed || what == NotificationApplicationFocusIn || what == NotificationWMWindowFocusIn)
         {
             SetMouseState(_state != GameState.Playing || _mouseInactiveTimer < MouseHideDelay);
             if (_state == GameState.Playing)
@@ -419,12 +429,20 @@ public partial class Main : Node2D
                 ResumeSessionAudio();
             }
         }
-        else if (what == NotificationApplicationFocusOut || what == NotificationWMWindowFocusOut)
+        else if (what == NotificationApplicationPaused || what == NotificationApplicationFocusOut || what == NotificationWMWindowFocusOut)
         {
             if (_state == GameState.Playing)
             {
                 PauseSessionAudio();
             }
+
+            // iOS can suspend or terminate an app without delivering a close or exit
+            // notification, so persist progress as soon as the app leaves the foreground.
+            if (_saveLoaded)
+            {
+                SaveGameData();
+            }
+            _inputConfig.Save();
         }
     }
 
@@ -436,7 +454,10 @@ public partial class Main : Node2D
         }
 
         _isExiting = true;
-        SaveGameData();
+        if (_saveLoaded)
+        {
+            SaveGameData();
+        }
         _inputConfig.Save();
         _assetMgr?.StopAllAudio();
         GetTree()?.Quit();
@@ -667,6 +688,12 @@ public partial class Main : Node2D
 
     private void SetMouseState(bool visible)
     {
+        // Touch devices have no cursor to hide or confine.
+        if (OS.HasFeature("mobile"))
+        {
+            return;
+        }
+
         bool shouldConfine = _state == GameState.Playing && _inputConfig.DisplayMode == DisplayModeOption.Borderless;
 
         if (visible)
@@ -889,7 +916,7 @@ public partial class Main : Node2D
 
         AudioServer.SetBusMute(0, _inputConfig.SoundMuted);
 
-        if (DisplayServer.GetName() == "headless")
+        if (DisplayServer.GetName() == "headless" || OS.HasFeature("mobile"))
         {
             return;
         }
@@ -958,6 +985,11 @@ public partial class Main : Node2D
 
     private void SetWindowResolutionPreset(int width, int height)
     {
+        if (OS.HasFeature("mobile"))
+        {
+            return;
+        }
+
         _inputConfig.DisplayMode = DisplayModeOption.Windowed;
         _inputConfig.ResolutionWidth = width;
         _inputConfig.ResolutionHeight = height;
@@ -967,6 +999,11 @@ public partial class Main : Node2D
 
     private void ToggleFullscreen()
     {
+        if (OS.HasFeature("mobile"))
+        {
+            return;
+        }
+
         _inputConfig.DisplayMode = _inputConfig.DisplayMode == DisplayModeOption.Borderless
             ? DisplayModeOption.Windowed
             : DisplayModeOption.Borderless;
@@ -2570,8 +2607,19 @@ public partial class Main : Node2D
                     _inputRouter.Reset();
                     PauseSessionAudio();
                 }
+                else if (touchEvent.Pressed && _monkeyJumpBtnRect.HasPoint(tPos))
+                {
+                    _inputRouter.NotifyTouch(touchEvent.Index, true, true);
+                }
+                else if (touchEvent.Pressed && _pigJumpBtnRect.HasPoint(tPos))
+                {
+                    _inputRouter.NotifyTouch(touchEvent.Index, true, false);
+                }
                 else
                 {
+                    // The original iPhone release also accepted taps on either half
+                    // of the playfield; keep that as a forgiving fallback around the
+                    // restored on-screen monkey and pig buttons.
                     _inputRouter.NotifyTouch(touchEvent.Index, touchEvent.Pressed, tPos.X < viewW * 0.5f);
                 }
             }
@@ -2799,8 +2847,19 @@ public partial class Main : Node2D
         float bottom = _currentVpH - padY;
 
         Rect2I screenSafe = DisplayServer.GetDisplaySafeArea();
+        int screenIndex = DisplayServer.WindowGetCurrentScreen();
         Vector2I winPos = DisplayServer.WindowGetPosition();
         Vector2I winSize = DisplayServer.WindowGetSize();
+
+        // Some mobile display servers do not expose a desktop-style window rect.
+        // Fall back to the physical screen so the notch and home-indicator insets
+        // are still mapped onto the viewport.
+        if (winSize.X <= 0 || winSize.Y <= 0)
+        {
+            winPos = DisplayServer.ScreenGetPosition(screenIndex);
+            winSize = DisplayServer.ScreenGetSize(screenIndex);
+        }
+
         if (winSize.X > 0 && winSize.Y > 0 && screenSafe.Size.X > 0 && screenSafe.Size.Y > 0)
         {
             float sx = _currentVpW / winSize.X;
@@ -2817,6 +2876,29 @@ public partial class Main : Node2D
         }
 
         _currentSafeRect = new Rect2(left, top, Mathf.Max(200.0f, right - left), Mathf.Max(150.0f, bottom - top));
+    }
+
+    private bool ShouldShowTouchControls()
+    {
+        return OS.HasFeature("mobile") || _deviceTracker.HasTouchscreen || _deviceTracker.CurrentDevice == InputDeviceType.Touch;
+    }
+
+    private void UpdateTouchControlRects(Rect2 safe, float uiScale)
+    {
+        if (!ShouldShowTouchControls())
+        {
+            _monkeyJumpBtnRect = default;
+            _pigJumpBtnRect = default;
+            return;
+        }
+
+        float size = Mathf.Clamp(168.0f * uiScale, 64.0f, 220.0f);
+        float sideMargin = Mathf.Max(10.0f * uiScale, 8.0f);
+        float bottomMargin = Mathf.Max(16.0f * uiScale, 8.0f);
+        float y = Mathf.Max(safe.Position.Y + 8.0f, safe.End.Y - size - bottomMargin);
+
+        _monkeyJumpBtnRect = new Rect2(safe.Position.X + sideMargin, y, size, size);
+        _pigJumpBtnRect = new Rect2(safe.End.X - size - sideMargin, y, size, size);
     }
 
     private void HandleGamepadButton(JoyButton button, bool pressed)
@@ -3827,6 +3909,19 @@ public partial class Main : Node2D
                     canvas.DrawTextureRect(coinSpr, new Rect2(coinX, coinY, coinSz, coinSz), false);
                 }
 
+                UpdateTouchControlRects(safe, uiScale);
+                Texture2D monkeyJumpSpr = _assetMgr.GetTexture("monkey_jump_btn.png", "menus/ui_sprite_sheet.kss");
+                if (monkeyJumpSpr != null)
+                {
+                    canvas.DrawTextureRect(monkeyJumpSpr, _monkeyJumpBtnRect, false, new Color(1.0f, 1.0f, 1.0f, 0.90f));
+                }
+
+                Texture2D pigJumpSpr = _assetMgr.GetTexture("pig_jump_btn.png", "menus/ui_sprite_sheet.kss");
+                if (pigJumpSpr != null)
+                {
+                    canvas.DrawTextureRect(pigJumpSpr, _pigJumpBtnRect, false, new Color(1.0f, 1.0f, 1.0f, 0.90f));
+                }
+
                 if (_session.Streak > 1)
                 {
                     Texture2D bananaIcon = _assetMgr.GetTexture("banana_streak_icon.png", "menus/ui_sprite_sheet.kss");
@@ -3851,6 +3946,8 @@ public partial class Main : Node2D
             }
             else
             {
+                _monkeyJumpBtnRect = default;
+                _pigJumpBtnRect = default;
                 canvas.DrawRect(new Rect2(0.0f, 0.0f, vpW, vpH), new Color(0.0f, 0.0f, 0.0f, 0.65f));
             }
         }
@@ -3953,7 +4050,7 @@ public partial class Main : Node2D
         if (_state == GameState.Loading)
         {
             string skipHint = GlyphDictionary.GetIntroPrompt(_deviceTracker.CurrentDevice, _inputConfig);
-            _intro.Draw(canvas, vpW, vpH, uiScale, skipHint);
+            _intro.Draw(canvas, vpW, vpH, uiScale, safe, skipHint);
         }
         else if (_state == GameState.Menu)
         {
@@ -4185,9 +4282,16 @@ public partial class Main : Node2D
                 _cachedGoalStr = $"GOAL: {_cachedGoalDesc} ({_cachedGoalProgress}/{_cachedGoalTarget})";
             }
 
-            float maxGoalW = safe.Size.X * 0.5f - 24.0f * uiScale;
+            bool touchLayout = ShouldShowTouchControls();
+            float maxGoalW = touchLayout
+                ? safe.Size.X * 0.65f
+                : safe.Size.X * 0.5f - 24.0f * uiScale;
             int fitGoalFontSz = FitFontSize(hvdSmall, _cachedGoalStr, mFontSz, maxGoalW, 12);
-            canvas.DrawString(hvdSmall, new Vector2(safe.Position.X + 24.0f * uiScale, safe.End.Y - 24.0f * uiScale), _cachedGoalStr, HorizontalAlignment.Left, -1.0f, fitGoalFontSz, new Color(1.0f, 1.0f, 1.0f, 0.75f));
+            Vector2 goalSize = hvdSmall.GetStringSize(_cachedGoalStr, HorizontalAlignment.Left, -1.0f, fitGoalFontSz);
+            float goalX = touchLayout
+                ? safe.Position.X + (safe.Size.X - goalSize.X) * 0.5f
+                : safe.Position.X + 24.0f * uiScale;
+            canvas.DrawString(hvdSmall, new Vector2(goalX, safe.End.Y - 24.0f * uiScale), _cachedGoalStr, HorizontalAlignment.Left, -1.0f, fitGoalFontSz, new Color(1.0f, 1.0f, 1.0f, 0.75f));
         }
     }
 

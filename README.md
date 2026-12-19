@@ -1,8 +1,8 @@
 # Baby Monkey (Going Backwards on a Pig)
 
-**A native Windows reconstruction of the 2011 iOS endless runner — rebuilt from scratch in C# on Godot 4.7.**
+**A native Windows and iOS reconstruction of the 2011 iOS endless runner — rebuilt from scratch in C# on Godot 4.7.**
 
-No emulator, no original engine binary, no external dependencies. One executable, one folder, no installation.
+No emulator, no original engine binary, no external dependencies. On Windows, one executable, one folder, no installation.
 
 ---
 
@@ -10,9 +10,9 @@ No emulator, no original engine binary, no external dependencies. One executable
 
 Keep a mobile game from 2011 playable on hardware that exists today.
 
-The original shipped for iOS 4.3 on 32-bit ARM. That platform is gone: the store listing is gone, the binary will not run on a modern device, and the engine it was built on was never released outside the studio. This project re-implements the game natively for Windows x64, reproducing the gameplay, the content and the feel without emulation.
+The original shipped for iOS 4.3 on 32-bit ARM. That platform is gone: the store listing is gone, the binary will not run on a modern device, and the engine it was built on was never released outside the studio. This project re-implements the game natively for Windows x64 and 64-bit ARM64 iPhone, reproducing the gameplay, the content and the feel without emulation.
 
-Concretely: **60 C# files, ~17,300 lines**, driving 690 original art and data assets, rendering at 1080p and above from a 480 × 320 source.
+Concretely: **61 C# files, ~18,000 lines**, driving 690 original art and data assets, rendering at 1080p and above from a 480 × 320 source.
 
 ---
 
@@ -45,11 +45,11 @@ What made this project hard, and what it cost.
 
 ## Playing
 
-**Requirements** — Windows 10/11 x64 · OpenGL 3.3 or newer · ~200 MB of disk.
+**Windows requirements** — Windows 10/11 x64 · OpenGL 3.3 or newer · ~200 MB of disk.
 
 Download the release archive, extract it anywhere, run `BabyMonkey.exe`. Nothing is installed, nothing is written to the registry, no administrator rights are needed, and the .NET runtime travels inside the executable. The folder can live on a USB stick.
 
-Progress is stored in `%APPDATA%\BabyMonkey\` — outside the game folder, so updating the executable never touches your save.
+On Windows, progress is stored in `%APPDATA%\BabyMonkey\` — outside the game folder, so updating the executable never touches your save.
 
 | Action | Keyboard | Gamepad |
 |---|---|---|
@@ -72,8 +72,21 @@ a **Gamepad Profile** selector (Auto / Xbox / PlayStation / Switch, controlling 
 displayed glyphs) and a **Stick Deadzone** slider. Rebinding a button that is already in use
 swaps the two bindings so no two actions share one physical button.
 
+On iPhone, tap the left on-screen monkey button (or the left half of the screen) for a
+monkey jump, and the right button (or right half) for a pig jump. Both buttons support
+multi-touch holds.
+
 The seasonal theme follows the system clock (October = Halloween, December = Christmas);
 `F2` cycles it on demand.
+
+### iPhone
+
+An iOS target is included for 64-bit ARM64 iPhones. It uses the original two-button
+touch scheme (monkey on the left, pig on the right), sensor-landscape orientation and
+safe-area-aware HUD/menu layout. iOS keeps progress in the app sandbox, so deleting the
+app also deletes its save. Building requires macOS with Xcode and a signing team; see
+[`docs/IOS_PORT.md`](docs/IOS_PORT.md) for the audit, export, signing and install
+instructions. The Windows export preset and executable path are unchanged.
 
 
 ---
@@ -89,6 +102,16 @@ godot --headless --path . --export-release "Windows Desktop" build/win64/BabyMon
 ```
 
 The export preset is versioned in `export_presets.cfg`. Keep `BabyMonkey.sln` — without it the managed payload is silently omitted from the executable.
+
+For iOS, export the Xcode project on macOS after building and importing:
+
+```bash
+mkdir -p build/ios
+DOTNET_ROOT=/path/to/dotnet godot --headless --path . --export-release "iOS" build/ios/BabyMonkey.xcodeproj
+```
+
+Set your Apple Team ID, bundle identifier and signing in Xcode. Full steps, including
+free-provisioning and Ad Hoc/App Store notes, are in [`docs/IOS_PORT.md`](docs/IOS_PORT.md).
 
 ---
 
@@ -118,6 +141,7 @@ This port exists because of the people who made the original. Everything here is
 - All original artwork, audio, text, level layouts and game design remain the property of their respective rights holders. This project claims no ownership over them.
 - Original content is included solely for archival preservation and interoperability research.
 - Provided as-is, without warranty. No commercial use is granted by this repository.
+- The iOS target does not change the licensing of the original content; a signed iOS build may not be redistributed without the rights holders' permission.
 - Rights holders may request removal of specific content from the repository owner.
 
 The port's source code is released under the **MIT license** — see [`LICENSE`](LICENSE). That grant covers the code only; the original game content in `assets/` is excluded from it, as detailed in [`NOTICE`](NOTICE).

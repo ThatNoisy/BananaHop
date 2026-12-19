@@ -1,12 +1,17 @@
 using System;
+#if !GODOT_MOBILE
 using System.Diagnostics;
+#endif
+using Godot;
 
 namespace BabyMonkey;
 
 public sealed class MemoryAuditor
 {
     private const float AuditIntervalSeconds = 0.5f;
+#if !GODOT_MOBILE
     private readonly Process _currentProcess = Process.GetCurrentProcess();
+#endif
     private float _timer = 0.0f;
     private long _lastBytes = 0;
 
@@ -33,8 +38,14 @@ public sealed class MemoryAuditor
 
     public void PerformAudit()
     {
+#if GODOT_MOBILE
+        // System.Diagnostics.Process throws on iOS; use Godot's portable engine
+        // memory counter instead. The desktop path keeps the process working set.
+        WorkingSetBytes = (long)OS.GetStaticMemoryUsage();
+#else
         _currentProcess.Refresh();
         WorkingSetBytes = _currentProcess.WorkingSet64;
+#endif
 
         long current = GC.GetTotalMemory(false);
         DeltaBytes = current - _lastBytes;

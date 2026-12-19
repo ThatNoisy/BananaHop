@@ -210,7 +210,9 @@ public sealed class InputRouter
                 }
             }
 
-            if (found)
+            // Keep the action held while another finger is still pressing the
+            // same on-screen button; only the last lift should release it.
+            if (found && !HasActiveTouchOnSide(wasMonkey))
             {
                 if (wasMonkey)
                 {
@@ -222,6 +224,19 @@ public sealed class InputRouter
                 }
             }
         }
+    }
+
+    private bool HasActiveTouchOnSide(bool monkey)
+    {
+        for (int i = 0; i < MaxTouchSlots; i++)
+        {
+            if (_touchActive[i] && _touchIsMonkey[i] == monkey)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void Poll(InputBindingConfig config)

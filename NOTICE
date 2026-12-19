@@ -1,4 +1,4 @@
-Baby Monkey (Going Backwards on a Pig) — native Windows port
+Baby Monkey (Going Backwards on a Pig) — native Windows and iOS port
 
 Copyright © 2026 Klaus Klein
 
@@ -19,6 +19,10 @@ respective rights holders and are included here solely for archival
 preservation and interoperability research. No ownership over that content is
 claimed by this repository, no license is granted over it, and it is expressly
 excluded from the permission granted by the MIT license.
+
+The iOS target uses the same original content. A signed iOS build may not be
+distributed or submitted to the App Store without permission from the rights
+holders.
 
 See the "Legal status" section of README.md.
 

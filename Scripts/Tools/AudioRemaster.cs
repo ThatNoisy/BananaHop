@@ -1,5 +1,7 @@
 using System;
+#if !GODOT_MOBILE
 using System.Diagnostics;
+#endif
 using System.Globalization;
 using System.IO;
 using Godot;
@@ -188,6 +190,11 @@ public static class AudioRemaster
 
     private static byte[] RunFfmpegCapture(string[] args)
     {
+#if GODOT_MOBILE
+        // This is an offline desktop remastering tool. iOS cannot launch external
+        // processes, so keep the Process API out of the mobile assembly entirely.
+        return null;
+#else
         try
         {
             ProcessStartInfo info = new ProcessStartInfo
@@ -224,5 +231,6 @@ public static class AudioRemaster
         {
             return null;
         }
+#endif
     }
 }

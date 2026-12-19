@@ -2,6 +2,9 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+    <!-- Save data, config and leaderboards use reflection-based System.Text.Json.
+         Keep that resolver available in the NativeAOT iOS build. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <DefaultItemExcludes>$(DefaultItemExcludes);dump/**;tools/**;extracted/**;baby/**</DefaultItemExcludes>
   </PropertyGroup>
 

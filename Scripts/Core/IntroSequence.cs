@@ -247,7 +247,7 @@ public sealed class IntroSequence
         _moviePlayer = null;
     }
 
-    public void Draw(CanvasItem canvas, float viewportWidth, float viewportHeight, float uiScale, string skipHint)
+    public void Draw(CanvasItem canvas, float viewportWidth, float viewportHeight, float uiScale, Rect2 safeRect, string skipHint)
     {
         if (_moviePlayer != null)
         {
@@ -271,7 +271,7 @@ public sealed class IntroSequence
         }
         else
         {
-            DrawNarrative(canvas, viewportWidth, viewportHeight, uiScale, alpha, skipHint);
+            DrawNarrative(canvas, viewportWidth, viewportHeight, uiScale, safeRect, alpha, skipHint);
         }
     }
 
@@ -347,7 +347,7 @@ public sealed class IntroSequence
         canvas.DrawString(_subtitleFont, new Vector2(cx - (subtitleExtent.X * 0.5f), titleY + (34.0f * uiScale)), subtitle, HorizontalAlignment.Left, -1.0f, subtitleSize, new Color(1.0f, 1.0f, 1.0f, alpha * 0.85f));
     }
 
-    private void DrawNarrative(CanvasItem canvas, float viewportWidth, float viewportHeight, float uiScale, float alpha, string skipHint)
+    private void DrawNarrative(CanvasItem canvas, float viewportWidth, float viewportHeight, float uiScale, Rect2 safeRect, float alpha, string skipHint)
     {
         float cx = viewportWidth * 0.5f;
         float groundY = viewportHeight * 0.72f;
@@ -382,10 +382,10 @@ public sealed class IntroSequence
             }
         }
 
-        DrawSkipHint(canvas, viewportWidth, viewportHeight, uiScale, alpha, skipHint);
+        DrawSkipHint(canvas, viewportWidth, viewportHeight, uiScale, safeRect, alpha, skipHint);
     }
 
-    private void DrawSkipHint(CanvasItem canvas, float viewportWidth, float viewportHeight, float uiScale, float alpha, string skipHint)
+    private void DrawSkipHint(CanvasItem canvas, float viewportWidth, float viewportHeight, float uiScale, Rect2 safeRect, float alpha, string skipHint)
     {
         if (_subtitleFont == null || string.IsNullOrEmpty(skipHint))
         {
@@ -394,7 +394,12 @@ public sealed class IntroSequence
 
         int hintSize = Mathf.Max(10, Mathf.RoundToInt(18.0f * uiScale));
         Vector2 extent = _subtitleFont.GetStringSize(skipHint, HorizontalAlignment.Left, -1.0f, hintSize);
-        float hintY = viewportHeight - (26.0f * uiScale);
+        if (safeRect.Size.Y <= 0.0f)
+        {
+            safeRect = new Rect2(0.0f, 0.0f, viewportWidth, viewportHeight);
+        }
+
+        float hintY = Mathf.Min(viewportHeight - (26.0f * uiScale), safeRect.End.Y - (18.0f * uiScale));
         canvas.DrawString(_subtitleFont, new Vector2((viewportWidth * 0.5f) - (extent.X * 0.5f), hintY), skipHint, HorizontalAlignment.Left, -1.0f, hintSize, new Color(1.0f, 1.0f, 1.0f, alpha * 0.65f));
     }
 }

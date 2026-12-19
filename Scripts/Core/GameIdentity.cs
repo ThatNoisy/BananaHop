@@ -17,6 +17,12 @@ public static class GameIdentity
 
     public static void ApplyWindowBranding()
     {
+        // iOS has no desktop window chrome or title bar.
+        if (OS.HasFeature("mobile"))
+        {
+            return;
+        }
+
         DisplayServer.WindowSetTitle(WindowTitle);
     }
 }
